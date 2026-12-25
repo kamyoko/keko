@@ -1,0 +1,88 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>keko · Медиамастерская</title><link rel="stylesheet" href="./style.css">
+<body class="home closed"><script>
+ // Apply saved appearance before the first paint.
+ try {
+  document.body.classList.toggle('light',localStorage.getItem('keko.theme')==='light')
+ } catch {}
+</script><aside id="sidebar"><div class="brand"><button id="menu" aria-label="Меню"><i data-lucide="panel-left"></i></button><button type="button" class="wordmark" aria-label="keko — на стартовый экран" title="На стартовый экран"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path id="keko-mark" d="M2 19 11 4l4 7-5 8zM13 24l7-12 7 12z"/></svg>keko</button></div>
+<button id="fresh" aria-label="Новый проект"><i data-lucide="square-pen"></i><span>Новый проект</span></button>
+<small>Инструменты</small>
+<button id="up" class="selected" aria-label="Апскейл"><i data-lucide="scan"></i><span>Апскейл</span></button>
+<button id="shrink" aria-label="Шакализатор"><i data-lucide="minimize-2"></i><span>Шакализатор</span></button><button id="erase" aria-label="Удаление знаков"><i data-lucide="eraser"></i><span>Удаление знаков</span></button>
+<button id="stems" aria-label="Разделение вокала"><i data-lucide="audio-lines"></i><span>Разделение вокала</span></button><small>Справка</small><button id="guides" aria-label="Гайды"><i data-lucide="book-open"></i><span>Гайды</span></button><small id="device" title="Обработка на этом устройстве">На устройстве</small><button id="theme" aria-label="Сменить тему"><i data-lucide="sun"></i><span>Сменить тему</span></button></aside>
+<main><div id="welcome"><div><h1><svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linejoin="round"><use href="#keko-mark"/></svg><span class="welcomeName">keko</span></h1><p>Фото в плюс, трек в минус</p><button type="button" class="welcomeCat" aria-label="Разбудить кота"></button></div><small class="version">v2.0</small></div><header><div class="page-title"><button type="button" class="wordmark" aria-label="keko — на стартовый экран" title="На стартовый экран"><svg aria-label="keko" role="img" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><use href="#keko-mark"/></svg>keko</button><span id="crumb">Апскейл</span></div><button id="help" aria-label="Справка"><i data-lucide="circle-help"></i></button></header>
+<nav hidden id="bar"><div id="tabs"></div><button id="add">＋ Добавить</button><button id="all">Обработать все</button><button hidden id="archive">Скачать ZIP</button></nav><small id="archiveInfo" role="status"></small><input hidden id="batch" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp"><section><h1 id="heading">Увеличить разрешение</h1><p id="subtitle">Выберите фото или GIF и задайте масштаб.</p>
+<input hidden id="picker" type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp">
+<button id="drop">
+<svg width="112" height="94" viewBox="0 0 112 94" fill="none" aria-hidden="true">
+<defs><linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#00EDA2"/><stop offset="1" stop-color="#adffe5"/></linearGradient></defs>
+<g transform="rotate(-13 50 46)"><rect x="14" y="13" width="71" height="56" rx="9" fill="#203e36" stroke="#588779"/><path d="M24 18v6m12-6v6m12-6v6m12-6v6m12-6v6" stroke="#96c9b9" stroke-width="6"/></g>
+<g transform="rotate(8 62 52)"><rect x="26" y="23" width="72" height="55" rx="9" fill="url(#sky)" stroke="#c0ffed"/><circle cx="78" cy="39" r="7" fill="#fff3db"/><path d="M27 60 46 41Q49 38 52 41L88 77H35Q27 77 27 69" fill="#109671"/><path d="M39 77 68 51Q71 48 75 51L97 67Q97 77 89 77" fill="#07513f"/></g>
+<path d="M96 4Q96 14 106 14Q96 14 96 24Q96 14 86 14Q96 14 96 4M12 69Q12 75 18 75Q12 75 12 81Q12 75 6 75Q12 75 12 69" fill="#00EDA2"/></svg>
+<strong>Перетащите файлы сюда</strong><span>GIF, JPG, PNG, WebP · до 500 МБ</span><b><i data-lucide="plus"></i>Выбрать файл</b></button>
+<div id="loaded" hidden><div id="stage"><div id="visual"><img hidden id="pic"><video hidden id="movie" controls playsinline></video><canvas hidden id="live"></canvas></div><div id="sourceLayer" hidden><img id="leftImage" alt="" draggable="false"><video hidden id="leftMovie" playsinline muted></video><canvas hidden id="leftFrame"></canvas></div><div hidden id="mask"><div id="box"></div><div hidden id="tip"></div></div>
+ <div id="divider" hidden role="slider" aria-label="Сравнить до и после" tabindex="0" aria-valuemin="1" aria-valuemax="99"><span>‹ ›</span></div></div>
+<div id="player" hidden><button id="play">Воспроизвести</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция кадра"></div><small id="liveNote"></small><div class="row"><span id="filename"></span></div></div>
+<div id="compare" hidden><button id="before">Оригинал</button><button id="split">Сравнить</button><button id="after">Результат</button><button id="zoom" title="Сбросить масштаб" aria-label="Сбросить масштаб">100%</button></div><div id="reduction" hidden>
+ <div class="row"><label for="smallSize">Размер</label><select id="smallSize"><option value="100%">Оставить исходный</option><option value="75%">75%</option><option selected value="50%">50%</option><option value="25%">25%</option><option value="10%">10%</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option><option value="240">240p</option><option value="144">144p</option></select></div>
+ <div class="row"><label for="look">Стиль</label><select id="look"><option value="plain">Только уменьшить</option><option value="meme" selected>Сто пересылок</option><option value="fried">Deep fried</option></select></div>
+ <div class="row" id="amount"><label for="strength">Шакальность</label><input id="strength" type="range" min="1" max="100" value="55"><output id="power">55%</output></div>
+ <small id="summary"></small></div><div id="options"><small id="detect"></small><div class="row"><label for="model">Режим</label><select id="model"><option value="">Проверяем модели…</option></select></div><div class="row" id="settings"><div>Размер результата</div><div class="sizes"><select id="preset" aria-label="Целевое разрешение"><option value="">Разрешение</option><option value="720">HD · 720p</option><option value="1080">Full HD · 1080p</option><option value="1440">2K · 1440p</option><option value="2160">4K · 2160p</option></select><div class="switch"><button id="two" class="active">2×</button><button id="four">4×</button></div></div></div><small id="dims"></small></div>
+<div hidden id="hint">
+ <div class="row" id="tools">
+ <div class="switch" aria-label="Инструменты маски"><button id="frame"><i data-lucide="scan"></i>Рамка</button><button id="brush"><i data-lucide="paintbrush"></i>Кисть</button><button id="rubber"><i data-lucide="eraser"></i>Ластик</button></div>
+ <div class="history"><button id="undoMask" title="Отменить (Ctrl+Z)" aria-label="Отменить"><i data-lucide="undo-2"></i></button><button id="redoMask" title="Повторить (Ctrl+Y)" aria-label="Повторить"><i data-lucide="redo-2"></i></button></div></div>
+ <div class="row" id="brushRow" hidden><label for="brushSize">Диаметр</label><input id="brushSize" type="range" min="2" max="200" value="24"><output id="brushSizeValue">24 px</output></div>
+ <div class="row"><label for="mark">Что убрать</label><select id="mark"><option value="white">Светлая надпись</option><option value="black">Тёмная надпись</option><option value="area">Вся область</option></select></div>
+ <div class="row" id="sense"><label for="sensitivity">Чувствительность</label><input id="sensitivity" type="range" min="0" max="100" value="50"><output id="senseValue">50%</output></div>
+ <div class="row"><label id="maskToggle"><input type="checkbox" id="overlay"> Показать маску</label><button id="clearMark">Очистить маску</button></div>
+ <small id="markHelp">Обведите надпись с небольшим запасом. Розовым выделены участки, которые будут восстановлены.</small>
+</div>
+<button id="run" disabled>Увеличить</button><progress hidden id="meter" aria-label="Прогресс обработки" max="100" value="0"></progress><p id="status" role="status"></p><a id="download" hidden>Скачать результат</a>
+</section><section id="sound" hidden>
+<h1>Отделить вокал</h1><p>Загрузите песню, чтобы получить две дорожки — минус и вокал.</p>
+<input hidden id="song" type="file" accept=".wav,.mp3">
+<button id="pickSong"><i data-lucide="audio-lines"></i><strong>Перетащите трек сюда</strong><small>MP3 или WAV · до 100 МБ и 10 минут</small><b>Выбрать трек</b></button>
+<div id="track" hidden><div class="sourceCard"><div class="row"><div class="original"><small id="trackLabel">Оригинал</small><strong id="songName"></strong></div><button id="resetSong">Заменить</button></div><audio controls id="sourceAudio"></audio>
+</div>
+<fieldset id="separator"><legend>Модель разделения</legend>
+<label><input name="network" type="radio" value="voice" checked><span>Demucs<small>181 МБ</small></span><small>Универсальная модель. Быстрее на процессоре.</small></label>
+<label><input name="network" type="radio" value="mdx"><span>MDX-Net HQ 3<small>67 МБ</small></span><small>Для плотных аранжировок с гитарами и ударными.</small></label>
+</fieldset><button id="splitSong">Разделить трек</button><progress hidden id="splitProgress"></progress><button id="stopSong" hidden>Отменить</button></div>
+<p role="status" id="soundStatus"></p><div id="outputs"></div><small>Обработка идёт на устройстве. Скачайте результат до замены трека, смены модели или закрытия страницы.</small></section></main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<button onclick="this.closest('dialog').close()" aria-label="Закрыть"><i data-lucide="x"></i></button>
+<h2 id="guideTitle">Гайды</h2>
+<details><summary>С чего начать</summary><p>Наведите курсор на панель слева или нажмите кнопку меню в верхнем углу. Выберите инструмент для фото, GIF или музыки. Чтобы свернуть открытую панель, нажмите кнопку меню или Esc. Нажмите на логотип keko, чтобы вернуться на заставку. Открытые файлы останутся в своих инструментах до перезагрузки страницы. Нажмите на кота в наушниках, чтобы его разбудить. Когда он снова уснёт, подождите три секунды перед следующим нажатием. Можно сразу перетащить файл на стартовый экран. Для фото и GIF откроется апскейл, для MP3 и WAV — разделение вокала.</p></details>
+<details><summary>Нужно ли каждый раз скачивать модели?</summary>
+<p>При первом использовании keko сохраняет нужную модель в этом браузере. Это касается фото, GIF и музыки. При обрыве связи keko повторит запрос до трёх раз. Если прервать загрузку, при следующей попытке keko докачает недостающие части. При обновлении модели загрузятся только изменённые части.</p>
+<p>В другом браузере или на другом устройстве модели нужно скачать заново. Так же бывает после очистки данных сайта, в приватном режиме или при нехватке места. Чтобы освободить место, удалите данные сайта keko в настройках браузера. Вместе с ними сбросятся настройки сайта.</p>
+<p>Фото, треки и результаты обработки в кэш моделей не попадают.</p></details>
+<details id="audioGuide"><summary>Как отделить вокал и выбрать модель</summary>
+<p>Загрузите MP3 или WAV до 100 МБ и 10 минут. Выберите модель и нажмите «Разделить трек». В первый раз браузер скачает выбранную модель.</p>
+<p><strong>Demucs</strong> обычно быстрее на процессоре. Попробуйте её первой, если вам нужен вокал. Для минуса keko вычитает голос из оригинала.</p>
+<p><strong>MDX-Net HQ 3</strong> выделяет инструментальную партию. Попробуйте её, если в вокале слышны гитары или ударные. В плотном миксе обе модели иногда оставляют шум или эхо.</p>
+<p>Если доступен WebGPU, keko попробует задействовать видеокарту. При ошибке обработка начнётся заново на процессоре. Текущий режим виден рядом с процентами.</p>
+<p>Наведите курсор на динамик или коснитесь его, чтобы настроить громкость. Она меняется только при прослушивании. Скачайте нужные WAV до смены модели, трека или обновления страницы. На сервер музыка не отправляется.</p></details>
+<details><summary>Как сравнить детали</summary><p>Слева виден оригинал, справа — предпросмотр или результат. Двигайте разделитель мышью или стрелками. Колесо приближает участок под курсором. Чтобы передвинуть увеличенное изображение, потяните его мышью. При выделении знака удерживайте Shift для перемещения. Нажмите на процент масштаба, чтобы вернуть весь кадр.</p></details><details><summary>Как работает предпросмотр</summary><p>Во время настройки вы видите быстрый вариант эффекта. Через короткую паузу keko уточнит кадр. Для GIF нажмите «Пауза». При апскейле ИИ обрабатывает уменьшенную копию, поэтому детали и сжатие могут отличаться от экспорта.</p></details>
+<details open><summary>Как выбрать модель апскейла</summary>
+<p>Оставьте «Автоматически», чтобы keko подобрало модель по одному кадру. Если тип изображения определён неверно, выберите режим вручную в поле «Режим».</p>
+<table><thead><tr><th>Содержимое</th><th>Модель</th></tr></thead><tbody>
+<tr><td>Фотография</td><td>Real-ESRGAN x4plus</td></tr>
+<tr><td>Рисунок, иллюстрация</td><td>x4plus Anime + очистка</td></tr>
+<tr><td>Аниме</td><td>x4plus Anime</td></tr>
+<tr><td>Быстрое увеличение</td><td>General x4v3</td></tr>
+<tr><td>Анимация</td><td>AnimeVideo</td></tr>
+</tbody></table>
+<p>«Фотографии» использует x4plus, «Быстрое увеличение» — General, «Анимация» — AnimeVideo. «Без улучшения деталей» увеличивает размер с помощью браузера. Для статичного аниме и рисунков выберите «Рисунки и аниме». На прозрачных кадрах и в GIF предварительное шумоподавление отключено. Сравните результат с оригиналом, особенно если на нём есть текст или мелкие детали.</p></details>
+<details><summary>Как зашакалить мем</summary><p>Откройте «Шакализатор». Для мема из старого чата начните с 50% размера и стиля «Сто пересылок». Если подпись сложно прочитать, уменьшите шакальность или оставьте исходный размер.</p><p>Deep fried усиливает контраст, цвет, контуры и шум. «Только уменьшить» меняет разрешение без этих эффектов. Варианты 144p–1080p задают короткую сторону. Фото с эффектами сохраняются в JPEG без прозрачности, без эффектов — в PNG. Анимация сохраняется в GIF.</p></details>
+<details><summary>Как выбрать разрешение</summary><p>Масштаб 2× удваивает ширину и высоту. При 4× пикселей становится в 16 раз больше. Для Full HD выберите 2K, чтобы получить 2560 × 1440, или 4K для 3840 × 2160. Пропорции сохранятся. Точный размер появится под настройками.</p></details>
+<details><summary>Как обработать несколько файлов и скачать ZIP</summary><p>Перетащите файлы в окно или нажмите «Добавить». Проверьте настройки в каждой вкладке и нажмите «Обработать все». Очередь пропустит готовые файлы.</p><p>Время до завершения включает ожидание в очереди. Оценка уточняется по мере обработки. В ZIP попадут все готовые результаты на момент нажатия. Скачайте их до обновления страницы.</p></details>
+<details><summary>Как убрать неподвижный знак</summary><p>Откройте «Удаление знаков» и обведите знак с небольшим запасом. Можно сразу закрасить знак кистью или выделить его рамкой. Кисть добавляет участки, ластик исключает их даже из автоматической маски. Оба инструмента работают за пределами рамки. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет. Удерживайте Shift для перемещения увеличенного кадра. Для рамки выберите цвет текста и включите «Показать маску». Если розовым выделился фон, уменьшите чувствительность. Если части букв пропущены, увеличьте её. MI-GAN дорисовывает выделенные участки по окружающим деталям. Для сплошного логотипа выберите «Вся область» и обведите его поточнее. В GIF рамка неподвижна, а маска вычисляется для каждого кадра. Возможны мерцание и неточности.</p></details>
+<details><summary>Что происходит с файлами</summary><p>Файлы обрабатываются на вашем устройстве. Браузер загружает модели по мере необходимости. Фото без мемных эффектов сохраняются в PNG, анимация GIF остаётся в GIF. Архив собирается в браузере.</p></details>
+</dialog>
+
+<script src="./icons.js"></script><script type="module" src="./app.js?v=13"></script></body></html>
+
+
+
