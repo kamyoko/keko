@@ -842,7 +842,7 @@ var require_gifenc = __commonJS({
 
 // worker.js
 var import_gifenc = __toESM(require_gifenc(), 1);
-import { asset, prepareRuntime } from "./model-cache.js";
+import { iosSafe, asset, prepareRuntime } from "./model-cache.js";
 import * as ort from "./ort.webgpu.min.mjs";
 
 // ../shared/dimensions.js
@@ -930,13 +930,13 @@ function applyEdits(mask, w, h, edits, left = 0, top = 0, width = 1, height = 1)
 }
 
 // worker.js
-ort.env.wasm.numThreads = 1;
+ort.env.wasm.numThreads = self.crossOriginIsolated && iosSafe ? Math.min(2, navigator.hardwareConcurrency || 1) : 1;
 ort.env.wasm.wasmPaths = new URL("./", self.location.href).href;
 ort.env.logLevel = "error";
 var manifest = asset("models.json").then((bytes) => JSON.parse(new TextDecoder().decode(bytes)));
 var cache = /* @__PURE__ */ new Map();
 var cancelled = /* @__PURE__ */ new Set();
-var gpu = navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }).catch(() => null);
+var gpu;
 async function load(key) {
   const files = (await manifest)[key];
   const pieces = [];
@@ -948,7 +948,7 @@ async function load(key) {
       postMessage({ device: "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xB7 " + pieces.filter(Boolean).length + " \u0438\u0437 " + files.length });
     }
   }
-  await Promise.all(Array.from({ length: 3 }, download));
+  await Promise.all(Array.from({ length: iosSafe ? 1 : 3 }, download));
   return new Uint8Array(await new Response(new Blob(pieces).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 }
 async function session(key, cpu = false) {
@@ -958,12 +958,12 @@ async function session(key, cpu = false) {
     cache.set(key, s);
     return s;
   }
-  while (cache.size >= 2) {
+  while (cache.size >= (iosSafe ? 1 : 2)) {
     const first = cache.keys().next().value;
     await cache.get(first).model.release();
     cache.delete(first);
   }
-  const adapter = await gpu;
+  const adapter = iosSafe || cpu ? null : await (gpu ??= navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }).catch(() => null));
   const webgpu = adapter && !adapter.info?.isFallbackAdapter && !cpu;
   const bytes = await load(key);
   await prepareRuntime(ort);
@@ -1011,6 +1011,7 @@ async function classify(data) {
   return ["photo", "drawing", "anime"][Math.floor(scores.indexOf(Math.max(...scores)) / 3)];
 }
 function canvas(w, h, source) {
+  if (typeof OffscreenCanvas === "undefined") throw Error("\u0414\u043B\u044F \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u0438\u043B\u0438 \u0441\u0438\u0441\u0442\u0435\u043C\u0443 \u0434\u043E \u0432\u0435\u0440\u0441\u0438\u0438 \u0441 OffscreenCanvas.");
   const c = new OffscreenCanvas(w, h);
   if (source) c.getContext("2d").drawImage(source, 0, 0, w, h);
   return c;
@@ -1026,7 +1027,7 @@ async function upscale(src, tw, th, key, id, tick) {
   const { width: w, height: h } = src;
   const dest = canvas(tw, th), out = dest.getContext("2d");
   out.imageSmoothingQuality = "high";
-  const step = key === "detail" || key === "art" ? 128 : 192, pad = 10;
+  const step = iosSafe ? 64 : key === "detail" || key === "art" ? 128 : 192, pad = 10;
   const sizeX = Math.min(step + pad * 2, w), sizeY = Math.min(step + pad * 2, h), n = sizeX * sizeY;
   const tile = canvas(sizeX, sizeY), ctx = tile.getContext("2d", { willReadFrequently: true });
   const high = canvas(sizeX * 4, sizeY * 4), hc = high.getContext("2d");

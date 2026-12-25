@@ -1,7 +1,9 @@
+import {engineURL,iosSafe} from './device.js'
 import {player} from './player.js'
 export function setupSound($,closeMenu){
  const panel=$('sound'),status=$('soundStatus'),meter=$('splitProgress'),urls=[]
  let song,job
+ if(iosSafe)$('separator').querySelector('[value="mdx"]').checked=true
  player($('sourceAudio'),'Оригинал')
  function busy(active){
   $('track').classList.toggle('processing',active)
@@ -77,7 +79,7 @@ export function setupSound($,closeMenu){
  $('stopSong').onclick=stop
  $('splitSong').onclick=async()=>{
   busy(true)
-  const worker=job=new Worker('./'+$('separator').querySelector(':checked').value+'.js',{type:'module'})
+  const worker=job=new Worker(engineURL('./'+$('separator').querySelector(':checked').value+'.js'),{type:'module'})
   $('splitSong').hidden=true
   meter.hidden=$('stopSong').hidden=false
   meter.removeAttribute('value')
@@ -112,8 +114,9 @@ export function setupSound($,closeMenu){
    const audio=await new OfflineAudioContext(2,1,44100).decodeAudioData(await song.arrayBuffer())
    if(job!==worker)return
    if(audio.duration>600)return fail('Выберите трек до 10 минут.')
-   const channels=[0,Math.min(1,audio.numberOfChannels-1)].map(i=>audio.getChannelData(i).slice())
-   worker.postMessage(channels,channels.map(c=>c.buffer))
+   const left=audio.getChannelData(0)
+   const channels=[left,audio.numberOfChannels>1?audio.getChannelData(1):left.slice()]
+   try{worker.postMessage(channels,channels.map(c=>c.buffer))}catch{worker.postMessage(channels)}
   }catch{fail('Не удалось прочитать файл. Выберите другой MP3 или WAV.')}
  }
 }

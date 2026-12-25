@@ -1,5 +1,5 @@
 // <stdin>
-import { asset, prepareRuntime } from "./model-cache.js";
+import { iosSafe, asset, prepareRuntime } from "./model-cache.js";
 import * as ort from "./ort.webgpu.min.mjs";
 
 // node_modules/demucs-web/src/constants.js
@@ -203,7 +203,7 @@ async function separate(ort2, session, mix, progress) {
 }
 
 // <stdin>
-ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(iosSafe ? 2 : 4, navigator.hardwareConcurrency || 2) : 1;
 function wav(channels) {
   const data = new ArrayBuffer(44 + channels[0].length * 4), view = new DataView(data);
   const str = (i, s) => [...s].forEach((c, j) => view.setUint8(i + j, c.charCodeAt(0)));
@@ -227,7 +227,7 @@ function wav(channels) {
 }
 self.onmessage = async ({ data: [left, right] }) => {
   try {
-    const model = new Uint8Array(66759214);
+    let model = new Uint8Array(66759214);
     let next = 0, loaded = 0;
     async function download() {
       while (next < model.length) {
@@ -240,17 +240,18 @@ self.onmessage = async ({ data: [left, right] }) => {
       }
     }
     postMessage({ label: "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438", value: 0 });
-    await Promise.all([download(), download(), download()]);
-    postMessage({ label: "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438" });
+    await Promise.all(Array.from({ length: iosSafe ? 1 : 3 }, download));
+    postMessage({ label: iosSafe ? "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xB7 \u041F\u0440\u043E\u0446\u0435\u0441\u0441\u043E\u0440" : "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438" });
     await prepareRuntime(ort);
-    const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }).catch(() => null);
+    const adapter = iosSafe ? null : await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }).catch(() => null);
     const providers = adapter && !adapter.info?.isFallbackAdapter ? ["webgpu", "wasm"] : ["wasm"];
     for (const provider of providers) {
       const gpu = provider === "webgpu";
       const progress = (value) => postMessage({ label: "\u0420\u0430\u0437\u0434\u0435\u043B\u0435\u043D\u0438\u0435 \xB7 " + (gpu ? "WebGPU" : "\u041F\u0440\u043E\u0446\u0435\u0441\u0441\u043E\u0440"), value });
       let session;
       try {
-        session = await ort.InferenceSession.create(gpu ? model.slice().buffer : model.buffer, { executionProviders: [provider], graphOptimizationLevel: "all" });
+        session = await ort.InferenceSession.create(gpu ? model.slice().buffer : model.buffer, { executionProviders: [provider], graphOptimizationLevel: "all", ...iosSafe ? { enableCpuMemArena: false, enableMemPattern: false } : {} });
+        if (!gpu) model = null;
         progress(0);
         const stems = await separate(ort, session, gpu ? [left.slice(), right.slice()] : [left, right], progress);
         postMessage({ files: stems.map(wav) });

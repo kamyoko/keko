@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>keko · Медиамастерская</title><link rel="stylesheet" href="./style.css">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob: https://kamyoko.github.io/keko/; worker-src 'self' blob:; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>keko · Медиамастерская</title><link rel="stylesheet" href="./style.css">
 <body class="home closed"><script>
  // Apply saved appearance before the first paint.
  try {
@@ -46,7 +46,7 @@
 <div id="track" hidden><div class="sourceCard"><div class="row"><div class="original"><small id="trackLabel">Оригинал</small><strong id="songName"></strong></div><button id="resetSong">Заменить</button></div><audio controls id="sourceAudio"></audio>
 </div>
 <fieldset id="separator"><legend>Модель разделения</legend>
-<label><input name="network" type="radio" value="voice" checked><span>Demucs<small>181 МБ</small></span><small>Универсальная модель. Быстрее на процессоре.</small></label>
+<label><input name="network" type="radio" value="voice" checked><span>Demucs<small>181 МБ</small></span><small>Выделяет голос. Требует больше памяти.</small></label>
 <label><input name="network" type="radio" value="mdx"><span>MDX-Net HQ 3<small>67 МБ</small></span><small>Для плотных аранжировок с гитарами и ударными.</small></label>
 </fieldset><button id="splitSong">Разделить трек</button><progress hidden id="splitProgress"></progress><button id="stopSong" hidden>Отменить</button></div>
 <p role="status" id="soundStatus"></p><div id="outputs"></div><small>Обработка идёт на устройстве. Скачайте результат до замены трека, смены модели или закрытия страницы.</small></section></main>
@@ -55,18 +55,18 @@
 <h2 id="guideTitle">Гайды</h2>
 <details><summary>С чего начать</summary><p>Наведите курсор на панель слева или нажмите кнопку меню в верхнем углу. Выберите инструмент для фото, GIF или музыки. Чтобы свернуть открытую панель, нажмите кнопку меню или Esc. Нажмите на логотип keko, чтобы вернуться на заставку. Открытые файлы останутся в своих инструментах до перезагрузки страницы. Нажмите на кота в наушниках, чтобы его разбудить. Когда он снова уснёт, подождите три секунды перед следующим нажатием. Можно сразу перетащить файл на стартовый экран. Для фото и GIF откроется апскейл, для MP3 и WAV — разделение вокала.</p></details>
 <details><summary>Нужно ли каждый раз скачивать модели?</summary>
-<p>При первом использовании keko сохраняет нужную модель в этом браузере. Это касается фото, GIF и музыки. При обрыве связи keko повторит запрос до трёх раз. Если прервать загрузку, при следующей попытке keko докачает недостающие части. При обновлении модели загрузятся только изменённые части.</p>
+<p>На keko.layero.app модели загружаются с GitHub Pages. Если загрузка не удалась, keko обращается к Layero. При первом использовании keko сохраняет нужную модель в этом браузере. Это касается фото, GIF и музыки. При обрыве связи keko повторит запрос до трёх раз. Если прервать загрузку, при следующей попытке keko докачает недостающие части. При обновлении модели загрузятся только изменённые части.</p>
 <p>В другом браузере или на другом устройстве модели нужно скачать заново. Так же бывает после очистки данных сайта, в приватном режиме или при нехватке места. Чтобы освободить место, удалите данные сайта keko в настройках браузера. Вместе с ними сбросятся настройки сайта.</p>
 <p>Фото, треки и результаты обработки в кэш моделей не попадают.</p></details>
 <details id="audioGuide"><summary>Как отделить вокал и выбрать модель</summary>
 <p>Загрузите MP3 или WAV до 100 МБ и 10 минут. Выберите модель и нажмите «Разделить трек». В первый раз браузер скачает выбранную модель.</p>
 <p><strong>Demucs</strong> обычно быстрее на процессоре. Попробуйте её первой, если вам нужен вокал. Для минуса keko вычитает голос из оригинала.</p>
 <p><strong>MDX-Net HQ 3</strong> выделяет инструментальную партию. Попробуйте её, если в вокале слышны гитары или ударные. В плотном миксе обе модели иногда оставляют шум или эхо.</p>
-<p>Если доступен WebGPU, keko попробует задействовать видеокарту. При ошибке обработка начнётся заново на процессоре. Текущий режим виден рядом с процентами.</p>
+<p>На iPhone и iPad keko использует процессор и по умолчанию выбирает MDX-Net. Для проверки начните с короткого трека. На Android и компьютерах при наличии WebGPU keko попробует задействовать видеокарту. При ошибке обработка начнётся заново на процессоре. Текущий режим виден рядом с процентами.</p>
 <p>Наведите курсор на динамик или коснитесь его, чтобы настроить громкость. Она меняется только при прослушивании. Скачайте нужные WAV до смены модели, трека или обновления страницы. На сервер музыка не отправляется.</p></details>
 <details><summary>Как сравнить детали</summary><p>Слева виден оригинал, справа — предпросмотр или результат. Двигайте разделитель мышью или стрелками. Колесо приближает участок под курсором. Чтобы передвинуть увеличенное изображение, потяните его мышью. При выделении знака удерживайте Shift для перемещения. Нажмите на процент масштаба, чтобы вернуть весь кадр.</p></details><details><summary>Как работает предпросмотр</summary><p>Во время настройки вы видите быстрый вариант эффекта. Через короткую паузу keko уточнит кадр. Для GIF нажмите «Пауза». При апскейле ИИ обрабатывает уменьшенную копию, поэтому детали и сжатие могут отличаться от экспорта.</p></details>
 <details open><summary>Как выбрать модель апскейла</summary>
-<p>Оставьте «Автоматически», чтобы keko подобрало модель по одному кадру. Если тип изображения определён неверно, выберите режим вручную в поле «Режим».</p>
+<p>На iPhone и iPad по умолчанию включено «Быстрое увеличение». Нейросеть обрабатывает изображение после нажатия кнопки запуска. Выберите «Автоматически», чтобы keko подобрало модель по одному кадру. Если тип изображения определён неверно, выберите режим вручную в поле «Режим».</p>
 <table><thead><tr><th>Содержимое</th><th>Модель</th></tr></thead><tbody>
 <tr><td>Фотография</td><td>Real-ESRGAN x4plus</td></tr>
 <tr><td>Рисунок, иллюстрация</td><td>x4plus Anime + очистка</td></tr>

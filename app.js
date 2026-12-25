@@ -1,4 +1,5 @@
 import {api} from './browser.js'
+import {iosSafe} from './device.js'
 import {maskEditor,attachEdits} from './mask-editor.js'
 import {comparison} from './compare.js'
 import {livePreview} from './live.js'
@@ -226,6 +227,11 @@ close.onclick=()=>{
  else refresh()
 }
 async function detect(el){
+ if(iosSafe&&$('model').value!=='auto'){
+  loading=false
+  update()
+  return
+ }
  const current=file
  try{
  const canvas=document.createElement('canvas')
@@ -247,13 +253,20 @@ async function detect(el){
  loading=false;update()
 }
 for(const id of ['strength','look','smallSize'])$(id).oninput=reset
-$('model').onchange=reset
+$('model').onchange=()=>{
+ reset()
+ if(iosSafe&&$('model').value==='auto'&&W&&!detected&&!loading){
+  loading=true
+  detect($('pic'))
+ }
+}
 $('preset').onchange=reset
 $('two').onclick=()=>{$('preset').value='';k=2;reset()};$('four').onclick=()=>{$('preset').value='';k=4;reset()}
 models.then(({installed})=>{
  if(!installed)throw Error('offline')
  $('model').options.length=0
  for(const [key,label] of Object.entries(labels))$('model').add(new Option(label,key))
+ if(iosSafe)$('model').value='fast'
  update()
 }).catch(()=>{
  $('model').options.length=0

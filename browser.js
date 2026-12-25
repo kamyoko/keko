@@ -1,4 +1,5 @@
-const worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'})
+import {engineURL} from './device.js'
+const worker=new Worker(engineURL('./worker.js'),{type:'module'})
 const jobs=new Map(),progress=new Map()
 let serial=0,broken=false
 worker.onerror=()=>{

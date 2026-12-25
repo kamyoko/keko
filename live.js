@@ -1,4 +1,5 @@
 import {api} from './browser.js'
+import {iosSafe} from './device.js'
 import {attachEdits} from './mask-editor.js'
 import {letterMask,applyEdits} from './letters.js'
 import {dimensions,reduced} from './dimensions.js'
@@ -106,6 +107,7 @@ export function livePreview($,read){
  }
  function mediaOpacity(s){(s.video?movie:image).style.opacity='0'}
  async function refine(s,ticket){
+  if(iosSafe&&!s.down)return
   if(ticket!==revision)return
   const ai=!s.down&&!s.clean&&s.model!=='classic'
   const ratio=Math.min(1,(ai?320:1200)/Math.max(s.W,s.H))
@@ -121,7 +123,7 @@ export function livePreview($,read){
   for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255){opaque=0;break}
   const q=new URLSearchParams({preview:1,opaque,ratio:scale,type:'photo',model:s.clean?'classic':s.model,scale:s.clean?1:s.down?2:s.k,size:s.size,strength:s.strength,fried:s.fried?1:0,...(s.clean?s.markOptions:{}),...s.rect})
   request=new AbortController()
-  note.textContent=s.clean?(s.markOptions.overlay?'Ищем буквы…':'Восстанавливаем фон…'):ai?'Уточняем кадр на GPU…':'Уточняем кадр…'
+  note.textContent=s.clean?(s.markOptions.overlay?'Ищем буквы…':'Восстанавливаем фон…'):'Уточняем кадр…'
   const body=attachEdits(q,blob,s.edits)
   const response=await api('/process?'+q,{method:'POST',headers:{'X-Keko':'1'},body,signal:request.signal})
   if(ticket!==revision)return
